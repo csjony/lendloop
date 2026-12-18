@@ -1,0 +1,3 @@
+/// <reference types="vite/client" />
+// Lets convex-test load every Convex module in this folder.
+export const modules = import.meta.glob("./**/*.*s");
