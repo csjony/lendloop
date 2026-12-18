@@ -1,0 +1,21 @@
+# Local n8n for the LendLoop workflows.
+#   cp n8n/.env.example n8n/.env   (fill in the secrets)
+#   docker compose up -d
+# Then open http://localhost:5678 and import the files in n8n/workflows.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    env_file: ./n8n/.env
+    environment:
+      # Code nodes use Node's crypto module for HMAC signing.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Workflows read the shared secrets and the Convex URL from env vars.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - GENERIC_TIMEZONE=UTC
+      - TZ=UTC
+    volumes:
+      - ./n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    restart: unless-stopped

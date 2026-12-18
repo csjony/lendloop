@@ -1,0 +1,49 @@
+{
+  "id": "lendloopErrors01",
+  "name": "LendLoop - error handler",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d3f2e5a4-0003-4e3c-9d32-000000000001",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs whenever a LendLoop workflow fails, so failures are never silent.\n// Swap the log for a Slack or email alert node (credentials in n8n, not here).\nconst { execution, workflow } = $input.first().json;\nconst message = `[LendLoop] workflow \"${workflow.name}\" failed at node \"${execution.lastNodeExecuted}\": ${execution.error?.message}`;\nconsole.error(message, execution.url || '');\nreturn [{ json: { message, executionId: execution.id } }];\n"
+      },
+      "id": "d3f2e5a4-0003-4e3c-9d32-000000000002",
+      "name": "Log the failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Log the failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
