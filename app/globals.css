@@ -1,0 +1,55 @@
+:root {
+  --bg: #fafaf7;
+  --fg: #1d1d1b;
+  --muted: #6b6b66;
+  --line: #e4e2dc;
+  --accent: #2f6f4f;
+  --accent-fg: #fff;
+  --danger: #b3261e;
+  --card: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.container { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+
+.hero { padding: 40px 0 24px; }
+.hero h1 { font-size: 2.5rem; margin: 0; }
+.tagline { font-size: 1.25rem; color: var(--muted); margin: 8px 0 20px; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; font-size: 1.25rem; color: var(--fg); text-decoration: none; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0; }
+.tab { background: none; border: 1px solid transparent; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+.tab.active { border-color: var(--line); background: var(--card); color: var(--fg); }
+
+.grid { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.card p { margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pill { font-size: 0.75rem; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); margin-left: 6px; white-space: nowrap; }
+.pill.ok { background: #e7f3ec; border-color: #bfdcca; }
+.pill.busy { background: #fdf1e3; border-color: #f0d3ad; }
+.pill.trusted { background: #e8eefc; border-color: #c3d1f5; }
+.status-declined, .status-cancelled { color: var(--muted); }
+
+button, .button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; text-decoration: none; color: var(--fg); display: inline-block; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.danger { color: var(--danger); }
+
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.stack-form { display: grid; gap: 10px; max-width: 480px; }
+.stack-form label { display: grid; gap: 4px; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.activity { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.notice { color: var(--accent); }
