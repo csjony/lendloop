@@ -6,3 +6,6 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 n8n-data/
+.next-e2e/
+test-results/
+playwright-report/

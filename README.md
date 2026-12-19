@@ -146,11 +146,26 @@ Convex runs in the cloud, so it can't reach `localhost`. For local testing, expo
 
 ```bash
 npm test           # Convex functions with convex-test: access rules, clashes, signatures, idempotency
+npm run test:e2e   # Playwright: the real UI in a browser, end to end
 npm run typecheck
 npm run build
 ```
 
-CI runs all three on every push (`.github/workflows/ci.yml`).
+CI runs all four on every push (`.github/workflows/ci.yml`), and keeps the Playwright report when a test fails.
+
+#### End-to-end tests (Playwright)
+
+`e2e/lendloop.spec.ts` drives the app in Chromium the way people use it: signing in, listing and editing a tool, a borrower and an owner taking a loan from request to approval to return in two separate browsers, server validation messages reaching the form, and the admin tab staying hidden from everyone else.
+
+They need no Clerk account, Convex deployment or secrets, so they run on every pull request:
+
+- `npm run build:e2e` builds the app with `LENDLOOP_E2E=1`. In that build only, `next.config.ts` swaps `@clerk/nextjs` and the Convex React client for small stand-ins in `e2e/harness/`: a name-and-email sign-in, and a client that calls the backend over HTTP.
+- `e2e/harness/backend.ts` is that backend. It runs **the app's real Convex functions** (schema validation, access rules, loan clash checks) in memory with `convex-test`, and every test starts from an empty database.
+- The normal build doesn't include any of this; CI checks both.
+
+The first run of these tests found a real bug: after sending a borrow request, the confirmation closed together with the form, so borrowers never saw it. It's fixed in `components/BrowseTools.tsx`.
+
+To run them, install a browser once with `npx playwright install chromium`, then `npm run test:e2e`.
 
 ## What I'd change for production
 
