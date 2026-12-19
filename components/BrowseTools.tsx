@@ -63,9 +63,19 @@ function RequestForm({ toolId }: { toolId: Id<"tools"> }) {
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="secondary">
-        Request to borrow
-      </button>
+      <>
+        <button
+          onClick={() => {
+            setMessage(null);
+            setOpen(true);
+          }}
+          className="secondary"
+        >
+          Request to borrow
+        </button>
+        {/* Shown after the form closes, so the borrower sees that the request went through. */}
+        {message && <p className="notice">{message}</p>}
+      </>
     );
   }
 
