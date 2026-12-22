@@ -2,6 +2,8 @@
 
 **Borrow what you need. Lend what you don't.**
 
+**[See it working](https://csjony.github.io/lendloop/)**: screenshots CI takes of the real app and its Convex functions, running on the in-memory test backend.
+
 A small app where neighbours list tools they're happy to lend, ask to borrow each other's tools for a date range, and get notified and reminded by n8n workflows.
 
 Built with **Next.js (App Router)**, **TypeScript**, **Clerk** (auth), **Convex** (data and backend logic) and **n8n** (automation).
