@@ -23,9 +23,10 @@
     <div class="shots">
       <figure><img src="shots/request.png" alt="Asking to borrow a tool"><figcaption>Ben asks to borrow Olivia's drill for three days</figcaption></figure>
       <figure><img src="shots/incoming.png" alt="The owner's incoming requests"><figcaption>Olivia sees the request and can approve or decline it</figcaption></figure>
-      <figure><img src="shots/approved.png" alt="The borrower sees the approval"><figcaption>Ben sees it approved straight away, without reloading</figcaption></figure>
+      <figure><img src="shots/approved.png" alt="The borrower sees the approval"><figcaption>Ben sees it approved straight away, without reloading, and both notifications went out</figcaption></figure>
       <figure><img src="shots/public.png" alt="The public page"><figcaption>The public page shows tools by name and category only; owners stay private</figcaption></figure>
     </div>
+    <p class="muted" style="margin-top:18px">Each loan event goes to the notification workflow as a signed webhook. In this run a stand-in receiver checked every signature the way the n8n workflow does; <a href="webhook-log.json">here is what it received</a>.</p>
   </section>
 </main>
 <footer class="wrap">LendLoop is a portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering.</footer>

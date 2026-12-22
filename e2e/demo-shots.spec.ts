@@ -40,6 +40,9 @@ test("demo screenshots", async ({ browser, page }) => {
   await expect(incoming).toContainText("Approved");
 
   await ben.getByRole("button", { name: "My requests" }).click();
-  await expect(ben.locator(".card", { hasText: "Cordless drill" })).toContainText("Approved");
+  const mine = ben.locator(".card", { hasText: "Cordless drill" });
+  await expect(mine).toContainText("Approved");
+  // Both loan events (requested, approved) reach the stand-in webhook and show as sent.
+  await expect(mine.getByText(/Notification sent/)).toHaveCount(2, { timeout: 15_000 });
   await ben.screenshot({ path: `${out}/approved.png` });
 });

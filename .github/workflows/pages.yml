@@ -24,10 +24,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Screenshots from the app on the in-memory test backend
+        env:
+          # A throwaway value for this run only, shared with the stand-in webhook.
+          N8N_WEBHOOK_SECRET: demo-run-only
+          N8N_REQUEST_WEBHOOK_URL: http://127.0.0.1:5678/webhook/lendloop-loan-events
         run: |
           mkdir -p site/shots
+          node demo/webhook.mjs 5678 site/webhook-log.json &
           DEMO_SHOTS="$PWD/site/shots" npx playwright test e2e/demo-shots.spec.ts
           ls site/shots
+          cat site/webhook-log.json
       - name: Publish to GitHub Pages
         if: github.ref == 'refs/heads/main'
         run: |
