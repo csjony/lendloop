@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
+import { dateRange } from "./CategoryIcon";
 import { errorMessage } from "./errors";
 
 export type LoanView = FunctionReturnType<typeof api.loans.myRequests>[number];
@@ -41,18 +42,36 @@ function Activity({ items }: { items: LoanView["activity"] }) {
   );
 }
 
-export function LoanCard({ loan, children }: { loan: LoanView; children?: React.ReactNode }) {
+const STEPS = ["Requested", "Approved", "Returned"] as const;
+
+/** Where the loan is: requested, approved, returned (or stopped early). */
+function Progress({ status }: { status: LoanView["status"] }) {
+  if (status === "declined" || status === "cancelled") return null;
+  const reached = status === "pending" ? 1 : status === "approved" ? 2 : 3;
   return (
-    <li className="card">
+    <ol className="progress" aria-label="Progress">
+      {STEPS.map((s, i) => (
+        <li key={s} className={i < reached ? "done" : ""}>
+          {s}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function LoanCard({ loan, children }: { loan: LoanView; children?: React.ReactNode }) {
+  const state = loan.overdue ? "overdue" : loan.status;
+  return (
+    <li className={`card loan-card is-${state}`}>
       <div className="row">
         <strong>{loan.toolName}</strong>
-        <span className={`pill status-${loan.status}`}>
-          {loan.overdue ? "Overdue" : STATUS_LABEL[loan.status]}
-        </span>
+        <span className={`pill status-${state}`}>{loan.overdue ? "Overdue" : STATUS_LABEL[loan.status]}</span>
       </div>
-      <span className="muted">
-        {loan.startDate} to {loan.endDate} · {loan.borrowerFirstName} borrowing from {loan.ownerFirstName}
+      <span className="dates">{dateRange(loan.startDate, loan.endDate)}</span>
+      <span className="muted small">
+        {loan.borrowerFirstName} borrowing from {loan.ownerFirstName}
       </span>
+      <Progress status={loan.status} />
       <Activity items={loan.activity} />
       {children}
     </li>
@@ -84,7 +103,7 @@ export function MyRequests() {
       {loans === undefined ? (
         <p className="muted">Loading…</p>
       ) : loans.length === 0 ? (
-        <p className="muted">You haven&apos;t asked to borrow anything yet.</p>
+        <p className="empty">You haven&apos;t asked to borrow anything yet. Find something under All tools.</p>
       ) : (
         <ul className="grid">
           {loans.map((loan) => (
@@ -116,7 +135,7 @@ export function IncomingRequests() {
       {loans === undefined ? (
         <p className="muted">Loading…</p>
       ) : loans.length === 0 ? (
-        <p className="muted">Nobody has asked to borrow your tools yet.</p>
+        <p className="empty">Nobody has asked to borrow your tools yet.</p>
       ) : (
         <ul className="grid">
           {loans.map((loan) => (

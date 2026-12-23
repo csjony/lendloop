@@ -5,46 +5,70 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, type Category } from "@/convex/lib/constants";
+import CategoryIcon, { initials } from "./CategoryIcon";
 import { errorMessage } from "./errors";
 
 export default function BrowseTools() {
   const [category, setCategory] = useState<Category | "">("");
+  const [search, setSearch] = useState("");
+  const [onlyFree, setOnlyFree] = useState(false);
   const tools = useQuery(api.tools.browse, category ? { category } : {});
+  const q = search.trim().toLowerCase();
+  const shown = tools?.filter(
+    (t) => (!q || `${t.name} ${t.description}`.toLowerCase().includes(q)) && (!onlyFree || t.available),
+  );
 
   return (
     <section>
-      <div className="row">
+      <div className="toolbar">
         <h2>All tools</h2>
-        <label>
-          Category{" "}
-          <select value={category} onChange={(e) => setCategory(e.target.value as Category | "")}>
-            <option value="">All</option>
-            {CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+        <input
+          type="search"
+          className="search"
+          placeholder="Search tools"
+          aria-label="Search tools"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <label className="check">
+          <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} /> Available now
         </label>
       </div>
+      <div className="chips" role="group" aria-label="Category">
+        {(["", ...CATEGORIES] as const).map((c) => (
+          <button key={c || "all"} className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
+            {c || "All"}
+          </button>
+        ))}
+      </div>
 
-      {tools === undefined ? (
+      {shown === undefined ? (
         <p className="muted">Loading…</p>
-      ) : tools.length === 0 ? (
-        <p className="muted">No tools in this category yet.</p>
+      ) : shown.length === 0 ? (
+        <p className="empty">{tools?.length ? "Nothing matches. Try another word or category." : "No tools in this category yet."}</p>
       ) : (
         <ul className="grid">
-          {tools.map((tool) => (
-            <li key={tool._id} className="card">
-              <div className="row">
-                <strong>{tool.name}</strong>
-                <span className={tool.available ? "pill ok" : "pill busy"}>
-                  {tool.available ? "Available" : "On loan"}
-                </span>
+          {shown.map((tool) => (
+            <li key={tool._id} className="card tool-card">
+              <div className="tool-head">
+                <CategoryIcon category={tool.category} />
+                <div className="tool-title">
+                  <strong>{tool.name}</strong>
+                  <span className="muted small">
+                    {tool.category} · {tool.condition}
+                  </span>
+                </div>
+                <span className={tool.available ? "pill ok" : "pill busy"}>{tool.available ? "Available" : "On loan"}</span>
               </div>
-              <span className="muted">
-                {tool.category} · {tool.condition} · lent by {tool.ownerFirstName}
+              <p className="desc">{tool.description}</p>
+              <div className="owner">
+                <span className="avatar small" aria-hidden="true">
+                  {initials(tool.ownerFirstName)}
+                </span>
+                <span className="muted small">lent by {tool.ownerFirstName}</span>
                 {tool.ownerTrusted && <span className="pill trusted">Trusted Lender</span>}
-              </span>
-              <p>{tool.description}</p>
+                {tool.isMine && <span className="pill">Yours</span>}
+              </div>
               {!tool.isMine && <RequestForm toolId={tool._id} />}
             </li>
           ))}
@@ -91,7 +115,7 @@ function RequestForm({ toolId }: { toolId: Id<"tools"> }) {
   }
 
   return (
-    <form onSubmit={submit} className="inline-form">
+    <form onSubmit={submit} className="inline-form request-form">
       <label>
         From <input type="date" required value={startDate} onChange={(e) => setStart(e.target.value)} />
       </label>

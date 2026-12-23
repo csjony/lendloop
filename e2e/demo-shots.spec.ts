@@ -13,6 +13,10 @@ test("demo screenshots", async ({ browser, page }) => {
   await listTool(BEN, "Camping stove", "Camping", "Two burners, gas not included.");
   await listTool(ADA, "Pressure washer", "Garden", "Great for patios.");
   await listTool(ADA, "Stud finder", "Hand tools", "Also finds live wires.");
+  await listTool(OLIVIA, "Extension ladder", "Ladders", "Reaches 4.5 m, fits in a small car.");
+  await listTool(ADA, "Carpet cleaner", "Cleaning", "Comes with two bottles of shampoo.");
+  await listTool(BEN, "Pasta machine", "Kitchen", "Hand-cranked, three cutters.");
+  await listTool(OLIVIA, "Four-person tent", "Camping", "Pitched twice, dry and complete.");
   await convex("mutation", "users:store", {}, BEN);
 
   await page.setViewportSize({ width: 1280, height: 820 });
@@ -22,6 +26,8 @@ test("demo screenshots", async ({ browser, page }) => {
 
   const ben = await signedInPage(browser, BEN);
   await ben.setViewportSize({ width: 1280, height: 820 });
+  await expect(ben.locator(".card", { hasText: "Four-person tent" })).toBeVisible();
+  await ben.screenshot({ path: `${out}/browse.png` });
   const drill = ben.locator(".card", { hasText: "Cordless drill" });
   await drill.getByRole("button", { name: "Request to borrow" }).click();
   await drill.getByLabel("From").fill(inDays(1));
@@ -32,6 +38,15 @@ test("demo screenshots", async ({ browser, page }) => {
 
   const olivia = await signedInPage(browser, OLIVIA);
   await olivia.setViewportSize({ width: 1280, height: 820 });
+  // Ada asks Ben for his stove too, so Ben has something waiting on his side.
+  const ada = await signedInPage(browser, ADA);
+  const stove = ada.locator(".card", { hasText: "Camping stove" });
+  await stove.getByRole("button", { name: "Request to borrow" }).click();
+  await stove.getByLabel("From").fill(inDays(4));
+  await stove.getByLabel("To").fill(inDays(6));
+  await stove.getByRole("button", { name: "Send request" }).click();
+  await expect(stove.getByText("Request sent.")).toBeVisible();
+
   await olivia.getByRole("button", { name: "Incoming requests" }).click();
   const incoming = olivia.locator(".card", { hasText: "Cordless drill" });
   await expect(incoming).toContainText("Waiting");

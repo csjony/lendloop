@@ -15,6 +15,8 @@ type Tab = "browse" | "listings" | "requests" | "incoming" | "admin";
 export default function Dashboard() {
   const storeUser = useMutation(api.users.store);
   const me = useQuery(api.users.me);
+  const incoming = useQuery(api.loans.incoming);
+  const mine = useQuery(api.loans.myRequests);
   const [tab, setTab] = useState<Tab>("browse");
 
   // Create or refresh this person's row on first load after sign-in.
@@ -30,31 +32,35 @@ export default function Dashboard() {
     );
   }
 
-  const tabs: [Tab, string][] = [
-    ["browse", "All tools"],
-    ["listings", "My listings"],
-    ["requests", "My requests"],
-    ["incoming", "Incoming requests"],
+  const waiting = incoming?.filter((l) => l.status === "pending").length ?? 0;
+  const active = mine?.filter((l) => l.status === "pending" || l.status === "approved").length ?? 0;
+  const tabs: [Tab, string, number][] = [
+    ["browse", "All tools", 0],
+    ["listings", "My listings", 0],
+    ["requests", "My requests", active],
+    ["incoming", "Incoming requests", waiting],
   ];
-  if (me.role === "admin") tabs.push(["admin", "Admin"]);
+  if (me.role === "admin") tabs.push(["admin", "Admin", 0]);
 
   return (
     <main className="container">
       <header className="topbar">
         <Link href="/" className="brand">
+          <span className="logo-mark small" aria-hidden="true">L</span>
           LendLoop
         </Link>
-        <span className="muted">
-          Hi {me.firstName}
+        <span className="hello">
+          <span className="muted">Hi {me.firstName}</span>
           {me.trustedLender && <span className="pill trusted">Trusted Lender</span>}
+          <UserButton />
         </span>
-        <UserButton />
       </header>
 
       <nav className="tabs" aria-label="Sections">
-        {tabs.map(([id, label]) => (
+        {tabs.map(([id, label, count]) => (
           <button key={id} className={tab === id ? "tab active" : "tab"} onClick={() => setTab(id)}>
             {label}
+            {count > 0 && <span className="count">{count}</span>}
           </button>
         ))}
       </nav>

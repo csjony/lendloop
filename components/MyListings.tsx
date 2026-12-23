@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/lib/constants";
+import CategoryIcon from "./CategoryIcon";
 import { errorMessage } from "./errors";
 
 type Fields = { name: string; category: Category; condition: Condition; description: string };
@@ -54,17 +55,18 @@ export default function MyListings() {
       ) : (
         <ul className="grid">
           {tools.map((tool) => (
-            <li key={tool._id} className="card">
-              <div className="row">
-                <strong>{tool.name}</strong>
-                <span className={tool.available ? "pill ok" : "pill busy"}>
-                  {tool.available ? "Available" : "On loan"}
-                </span>
+            <li key={tool._id} className="card tool-card">
+              <div className="tool-head">
+                <CategoryIcon category={tool.category} />
+                <div className="tool-title">
+                  <strong>{tool.name}</strong>
+                  <span className="muted small">
+                    {tool.category} · {tool.condition}
+                  </span>
+                </div>
+                <span className={tool.available ? "pill ok" : "pill busy"}>{tool.available ? "Available" : "On loan"}</span>
               </div>
-              <span className="muted">
-                {tool.category} · {tool.condition}
-              </span>
-              <p>{tool.description}</p>
+              <p className="desc">{tool.description}</p>
               <div className="actions">
                 <button className="secondary" onClick={() => setEditing(tool)}>
                   Edit
