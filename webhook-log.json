@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2026-12-26",
+      "eventId": "notify:000000000000000000000010013loans:pending",
+      "loanId": "000000000000000000000010013loans",
+      "occurredAt": "2026-12-23T19:02:00.216Z",
+      "otherPartyFirstName": "Ben",
+      "recipient": {
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "role": "owner"
+      },
+      "startDate": "2026-12-24",
+      "status": "pending",
+      "toolName": "Cordless drill",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2026-12-29",
+      "eventId": "notify:000000000000000000000010016loans:pending",
+      "loanId": "000000000000000000000010016loans",
+      "occurredAt": "2026-12-23T19:02:00.699Z",
+      "otherPartyFirstName": "Ada",
+      "recipient": {
+        "email": "ben@example.com",
+        "firstName": "Ben",
+        "role": "owner"
+      },
+      "startDate": "2026-12-27",
+      "status": "pending",
+      "toolName": "Camping stove",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2026-12-26",
+      "eventId": "notify:000000000000000000000010013loans:approved",
+      "loanId": "000000000000000000000010013loans",
+      "occurredAt": "2026-12-23T19:02:00.882Z",
+      "otherPartyFirstName": "Olivia",
+      "recipient": {
+        "email": "ben@example.com",
+        "firstName": "Ben",
+        "role": "borrower"
+      },
+      "startDate": "2026-12-24",
+      "status": "approved",
+      "toolName": "Cordless drill",
+      "type": "loan.status_changed"
+    }
+  }
+]

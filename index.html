@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LendLoop: borrow what you need, lend what you don't</title>
+<meta name="description" content="A neighbourhood tool-lending app built with Next.js, Convex, Clerk and n8n, with Playwright end-to-end tests.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">LendLoop <small>tool lending</small></a>
+  <nav><a href="https://github.com/csjony/lendloop">Source on GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Borrow what you need. Lend what you don't.</h1>
+    <p>LendLoop lets neighbours list tools, ask to borrow them for given dates, and approve, track and close loans, with live updates on both sides. It is built on Next.js with Convex as the real-time backend, Clerk for sign-in, and n8n workflows for notifications and overdue reminders.</p>
+    <div class="chips"><span class="chip">TypeScript</span><span class="chip">Next.js</span><span class="chip">React</span><span class="chip">Convex</span><span class="chip">Clerk</span><span class="chip">n8n</span><span class="chip">Playwright</span><span class="chip">Vitest</span></div>
+  </section>
+  <section>
+    <p class="muted">These screenshots come from CI: the real app and its real Convex functions, running against the in-memory test backend that the end-to-end tests use, so no accounts are needed.</p>
+    <div class="shots">
+      <figure><img src="shots/browse.png" alt="Browsing tools by category, with search and availability"><figcaption>Ben browses what the neighbours lend: search, category chips and who lends each tool</figcaption></figure>
+      <figure><img src="shots/request.png" alt="Asking to borrow a tool"><figcaption>Ben asks to borrow Olivia's drill for three days</figcaption></figure>
+      <figure><img src="shots/incoming.png" alt="The owner's incoming requests"><figcaption>Olivia sees the request, with the dates and how many days, and can approve or decline it</figcaption></figure>
+      <figure><img src="shots/approved.png" alt="The borrower sees the approval"><figcaption>Ben sees it approved straight away, without reloading, where the loan stands and that both notifications went out</figcaption></figure>
+      <figure><img src="shots/public.png" alt="The public page"><figcaption>The public page shows tools by name and category only; owners stay private</figcaption></figure>
+    </div>
+    <p class="muted" style="margin-top:18px">Each loan event goes to the notification workflow as a signed webhook. In this run a stand-in receiver checked every signature the way the n8n workflow does; <a href="webhook-log.json">here is what it received</a>.</p>
+  </section>
+</main>
+<footer class="wrap">LendLoop is a portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering.</footer>
+</body>
+</html>
