@@ -1,16 +1,47 @@
+<div align="center">
+
 # LendLoop
 
-**Borrow what you need. Lend what you don't.**
+**Borrow what you need, lend what you don't: a neighbourhood tool-lending app in Next.js, Convex and Clerk, with n8n automations.**
 
-**[See it working](https://csjony.github.io/lendloop/)**: screenshots CI takes of the real app and its Convex functions, running on the in-memory test backend.
+<p><a href="https://csjony.github.io/lendloop/"><img alt="Demo site" src="https://img.shields.io/badge/Demo%20site-see%20it%20run-1e293b?style=for-the-badge"></a></p>
 
-[![Browsing tools in LendLoop](https://csjony.github.io/lendloop/shots/browse.png)](https://csjony.github.io/lendloop/)
+<p><a href="https://github.com/csjony/lendloop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/lendloop/actions/workflows/ci.yml/badge.svg"></a>
+<a href="https://github.com/csjony/lendloop/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/lendloop/actions/workflows/pages.yml/badge.svg"></a><br>
+<img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+<img alt="Convex" src="https://img.shields.io/badge/Convex-EE342F?style=flat-square">
+<img alt="Clerk" src="https://img.shields.io/badge/Clerk-6C47FF?style=flat-square&logo=clerk&logoColor=white">
+<img alt="n8n" src="https://img.shields.io/badge/n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white">
+<img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square">
+<img alt="license MIT" src="https://img.shields.io/badge/license%20MIT-64748b?style=flat-square"></p>
 
-A small app where neighbours list tools they're happy to lend, ask to borrow each other's tools for a date range, and get notified and reminded by n8n workflows.
-
-Built with **Next.js (App Router)**, **TypeScript**, **Clerk** (auth), **Convex** (data and backend logic) and **n8n** (automation).
+</div>
 
 > Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it.
+
+![LendLoop walkthrough: public listing, browsing tools, requesting a loan, incoming requests and an approved loan](docs/walkthrough.gif)
+
+Neighbours list tools they're happy to lend, ask to borrow each other's tools for a date range, and get notified and reminded by n8n workflows.
+
+## For reviewers
+
+**What it shows, in 30 seconds**
+
+- Access rules enforced on the server in Convex functions, never only hidden in the UI; signed-out visitors see no owner details.
+- Webhooks signed with HMAC in both directions, with a clock-skew limit, and idempotent writes.
+- Automation with n8n: notifications and reminders, with retries and an error workflow.
+- Unit tests for every Convex function and Playwright end-to-end tests.
+
+**Code worth reading**
+
+| File | Why |
+| --- | --- |
+| [`convex/loans.ts`](convex/loans.ts) | Requesting, approving and returning loans, with the access checks |
+| [`convex/lib/signing.ts`](convex/lib/signing.ts) | HMAC signing and verification for webhooks |
+| [`convex/automation.ts`](convex/automation.ts) | Events to n8n with retries and backoff, idempotent write-backs |
+| [`convex/schema.ts`](convex/schema.ts) | The data model and its indexes |
+| [`convex/lendloop.test.ts`](convex/lendloop.test.ts) | Tests for the server functions |
 
 ## What it does
 
