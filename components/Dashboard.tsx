@@ -15,8 +15,9 @@ type Tab = "browse" | "listings" | "requests" | "incoming" | "admin";
 export default function Dashboard() {
   const storeUser = useMutation(api.users.store);
   const me = useQuery(api.users.me);
-  const incoming = useQuery(api.loans.incoming);
-  const mine = useQuery(api.loans.myRequests);
+  // These need this person's row, so they wait until users.store has made it.
+  const incoming = useQuery(api.loans.incoming, me ? {} : "skip");
+  const mine = useQuery(api.loans.myRequests, me ? {} : "skip");
   const [tab, setTab] = useState<Tab>("browse");
 
   // Create or refresh this person's row on first load after sign-in.
