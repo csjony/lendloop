@@ -18,7 +18,7 @@
 
 </div>
 
-> Portfolio project, built with AI-assisted engineering..
+> Portfolio project, built with AI-assisted engineering.
 
 ![LendLoop walkthrough: public listing, browsing tools, requesting a loan, incoming requests and an approved loan](docs/walkthrough.gif)
 
