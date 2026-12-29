@@ -13,11 +13,14 @@ test("demo screenshots", async ({ browser, page }) => {
   await listTool(BEN, "Camping stove", "Camping", "Two burners, gas not included.");
   await listTool(ADA, "Pressure washer", "Garden", "Great for patios.");
   await listTool(ADA, "Stud finder", "Hand tools", "Also finds live wires.");
-  await listTool(OLIVIA, "Extension ladder", "Ladders", "Reaches 4.5 m, fits in a small car.");
+  const ladder = await listTool(OLIVIA, "Extension ladder", "Ladders", "Reaches 4.5 m, fits in a small car.");
   await listTool(ADA, "Carpet cleaner", "Cleaning", "Comes with two bottles of shampoo.");
   await listTool(BEN, "Pasta machine", "Kitchen", "Hand-cranked, three cutters.");
   await listTool(OLIVIA, "Four-person tent", "Camping", "Pitched twice, dry and complete.");
   await convex("mutation", "users:store", {}, BEN);
+  // Ada already has Olivia's ladder this week, so the list shows a tool out on loan too.
+  const loan = await convex("mutation", "loans:request", { toolId: ladder, startDate: inDays(0), endDate: inDays(3) }, ADA);
+  await convex("mutation", "loans:approve", { loanId: loan }, OLIVIA);
 
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.goto("/");
@@ -27,6 +30,7 @@ test("demo screenshots", async ({ browser, page }) => {
   const ben = await signedInPage(browser, BEN);
   await ben.setViewportSize({ width: 1280, height: 820 });
   await expect(ben.locator(".card", { hasText: "Four-person tent" })).toBeVisible();
+  await expect(ben.locator(".card", { hasText: "Extension ladder" })).toContainText("On loan");
   await ben.screenshot({ path: `${out}/browse.png` });
   const drill = ben.locator(".card", { hasText: "Cordless drill" });
   await drill.getByRole("button", { name: "Request to borrow" }).click();
