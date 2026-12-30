@@ -21,7 +21,7 @@
 
 > Portfolio project, built with AI-assisted engineering.
 
-![LendLoop walkthrough: public listing, browsing tools, requesting a loan, incoming requests and an approved loan](docs/walkthrough.gif)
+![LendLoop walkthrough: tools in the neighbourhood, asking to borrow a drill, the owner approving it and the borrower seeing the answer](docs/walkthrough.gif)
 
 Neighbours list tools they're happy to lend, ask to borrow each other's tools for a date range, and get notified and reminded by n8n workflows.
 
