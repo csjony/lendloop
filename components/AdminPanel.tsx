@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { errorMessage } from "./errors";
+import RemoveButton from "./RemoveButton";
 import { LoanCard } from "./Requests";
 
 /** Shown only to admins. Every action here is checked again by requireAdmin on the server. */
@@ -54,14 +55,7 @@ export default function AdminPanel() {
             <span>
               {t.name} <span className="muted">({t.ownerFirstName})</span>
             </span>
-            <button
-              className="danger"
-              onClick={() => {
-                if (confirm(`Remove ${t.name}?`)) void run(() => removeListing({ toolId: t._id }));
-              }}
-            >
-              Remove
-            </button>
+            <RemoveButton what={t.name} onConfirm={() => run(() => removeListing({ toolId: t._id }))} />
           </li>
         ))}
       </ul>

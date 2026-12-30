@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How LendLoop works</title>
+<meta name="description" content="One loan from request to return, and what runs where: Next.js, Convex, Clerk and n8n.">
+<link rel="stylesheet" href="app.css">
+<style>
+  .tour { max-width: 1000px; margin: 0 auto; padding: 0 20px 64px; }
+  .tour header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: center; padding: 20px 0; }
+  .tour h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.02em; margin: 28px 0 8px; }
+  .tour .lead { font-size: 1.1rem; margin-bottom: 22px; color: var(--muted); }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; align-items: start; padding: 34px 0; border-top: 1px solid var(--line); }
+  .step h2 { font-size: 1.35rem; margin-bottom: 8px; }
+  .step p { margin: 0; line-height: 1.55; color: #3b4037; }
+  .step img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 18px 0 0; list-style: none; }
+  .parts li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; line-height: 1.5; }
+  .parts b { display: block; margin-bottom: 4px; }
+  @media (max-width: 700px) { .step { grid-template-columns: 1fr; gap: 16px; } }
+</style>
+</head>
+<body>
+<div class="tour">
+  <header>
+    <a class="brand" href="./"><span class="logo-mark small" aria-hidden="true">L</span>LendLoop</a>
+    <a href="https://github.com/csjony/lendloop">Source on GitHub</a>
+  </header>
+  <main>
+    <h1>One loan, from asking to getting it back</h1>
+    <p class="lead">Ben borrows Olivia's drill. The pictures are taken from the app on every push.</p>
+    <a class="button primary big" href="./">Try it yourself</a>
+    <section class="step" style="margin-top:34px">
+      <div><h2>Find it</h2><p>Search by word, category or the days you need it. A tool that is out shows when it is due back.</p></div>
+      <a href="shots/browse.png"><img src="shots/browse.png" alt="All tools, with search, dates, categories and who lends each one" width="1280" height="820"></a>
+    </section>
+    <section class="step">
+      <div><h2>Ask for the days</h2><p>The server checks the dates: not in the past, 30 days at most, and no clash with a loan already agreed.</p></div>
+      <a href="shots/request.png"><img src="shots/request.png" alt="Asking for the drill for three days" width="1280" height="820" loading="lazy"></a>
+    </section>
+    <section class="step">
+      <div><h2>The owner answers</h2><p>Olivia gets a message and sees the request at once. Only she, or an admin, can approve it, and the server checks that too.</p></div>
+      <a href="shots/incoming.png"><img src="shots/incoming.png" alt="Olivia's incoming requests, with approve and decline" width="1280" height="820" loading="lazy"></a>
+    </section>
+    <section class="step">
+      <div><h2>Both sides stay up to date</h2><p>Ben sees the answer without reloading, and that both messages went out. If the drill comes back late, he gets one reminder a day.</p></div>
+      <a href="shots/approved.png"><img src="shots/approved.png" alt="Ben's request, approved, with both notifications sent" width="1280" height="820" loading="lazy"></a>
+    </section>
+    <section class="step" style="display:block">
+      <h2>What runs where</h2>
+      <ul class="parts">
+        <li><b>Next.js</b>The pages. Signed-out visitors see tool names and categories, never who owns them.</li>
+        <li><b>Clerk</b>Sign-in. Its token goes to Convex with every call. In the demo you pick a neighbour instead.</li>
+        <li><b>Convex</b>Data, rules and live updates. The demo runs these same functions in your browser, in memory.</li>
+        <li><b>n8n</b>Messages and the morning overdue check, over webhooks signed in both directions. <a href="webhook-log.json">See what a stand-in received</a> in the last build.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="muted small">A portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. The neighbours and their tools are made up.</footer>
+</div>
+</body>
+</html>

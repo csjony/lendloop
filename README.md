@@ -4,7 +4,8 @@
 
 **Borrow what you need, lend what you don't: a neighbourhood tool-lending app in Next.js, Convex and Clerk, with n8n automations.**
 
-<p><a href="https://csjony.github.io/lendloop/"><img alt="Demo site" src="https://img.shields.io/badge/Demo%20site-see%20it%20run-1e293b?style=for-the-badge"></a></p>
+<p><a href="https://csjony.github.io/lendloop/"><img alt="Try the live app" src="https://img.shields.io/badge/Live%20app-try%20it-2f6f4f?style=for-the-badge"></a>
+<a href="https://csjony.github.io/lendloop/tour.html"><img alt="How it works" src="https://img.shields.io/badge/Tour-how%20it%20works-1e293b?style=for-the-badge"></a></p>
 
 <p><a href="https://github.com/csjony/lendloop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/lendloop/actions/workflows/ci.yml/badge.svg"></a>
 <a href="https://github.com/csjony/lendloop/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/lendloop/actions/workflows/pages.yml/badge.svg"></a><br>
@@ -32,6 +33,7 @@ Neighbours list tools they're happy to lend, ask to borrow each other's tools fo
 - Webhooks signed with HMAC in both directions, with a clock-skew limit, and idempotent writes.
 - Automation with n8n: notifications and reminders, with retries and an error workflow.
 - Unit tests for every Convex function and Playwright end-to-end tests.
+- A live demo with no server: the app's own Convex functions run in a Web Worker in your browser, with made-up neighbours to switch between.
 
 **Code worth reading**
 
@@ -50,7 +52,7 @@ Neighbours list tools they're happy to lend, ask to borrow each other's tools fo
 **Signed in**, people can:
 
 - list a tool (name, category, condition, short description), and edit or remove their own listings
-- browse all tools with their availability, filtered by category
+- search all tools by word, category or the days they need, and see when a tool on loan is due back
 - ask to borrow a tool for a date range, and withdraw a request that hasn't been answered
 - approve or decline requests for their own tools, and mark a loan as returned
 - see **My listings**, **My requests** and **Incoming requests**
@@ -200,7 +202,11 @@ They need no Clerk account, Convex deployment or secrets, so they run on every p
 
 The first run of these tests found a real bug: after sending a borrow request, the confirmation closed together with the form, so borrowers never saw it. It's fixed in `components/BrowseTools.tsx`.
 
-To run them, install a browser once with `npx playwright install chromium`, then `npm run test:e2e`.
+#### The live demo
+
+`npm run build:demo` bundles the same pages and components for GitHub Pages. `demo/app/worker.ts` runs the Convex functions with `convex-test` in a Web Worker, and plays n8n's part: it checks each webhook's signature, then shows the message n8n would send. `demo/app/async-context.ts` is a small `AsyncLocalStorage` for browsers, which `convex-test` needs. The build borrows a tool in the finished demo (`demo/app/check.mjs`) before publishing it.
+
+To run the end-to-end tests, install a browser once with `npx playwright install chromium`, then `npm run test:e2e`.
 
 ## What I'd change for production
 

@@ -3,6 +3,8 @@ name: Demo site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "20 5 * * *" # the tour pictures show this week's dates
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Build the demo and borrow a tool in it
+        run: |
+          node demo/app/build.mjs site
+          node demo/app/check.mjs site
       - name: Screenshots from the app on the in-memory test backend
         env:
           # A throwaway value for this run only, shared with the stand-in webhook.
@@ -37,7 +43,7 @@ jobs:
       - name: Publish to GitHub Pages
         if: github.ref == 'refs/heads/main'
         run: |
-          cp demo/index.html demo/demo.css site/
+          cp demo/tour.html site/
           cd site
           touch .nojekyll
           git init -q -b gh-pages

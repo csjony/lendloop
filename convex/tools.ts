@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./lib/auth";
-import { today } from "./lib/dates";
+import { assertIsoDate, rangesOverlap, today } from "./lib/dates";
 import { category, condition } from "./schema";
 import { cancelOpenRequests } from "./lib/loanEvents";
 
@@ -16,14 +16,31 @@ function cleanText(value: string, label: string, max: number): string {
   return trimmed;
 }
 
-/** A tool is on loan when an approved loan has started and hasn't been returned. */
-export async function isOnLoan(ctx: QueryCtx, toolId: Id<"tools">): Promise<boolean> {
+async function approvedLoans(ctx: QueryCtx, toolId: Id<"tools">) {
   const loans = await ctx.db
     .query("loans")
     .withIndex("by_tool", (q) => q.eq("toolId", toolId))
     .collect();
+  return loans.filter((l) => l.status === "approved");
+}
+
+/** A tool is on loan when an approved loan has started and hasn't been returned. */
+export async function isOnLoan(ctx: QueryCtx, toolId: Id<"tools">): Promise<boolean> {
   const now = today();
-  return loans.some((l) => l.status === "approved" && l.startDate <= now);
+  return (await approvedLoans(ctx, toolId)).some((l) => l.startDate <= now);
+}
+
+/**
+ * Whether a tool can be borrowed: on the given dates if there are any, otherwise right now.
+ * `dueBack` is the last day of the loan in the way, or null when that day has already passed.
+ */
+async function availability(ctx: QueryCtx, toolId: Id<"tools">, dates?: { from: string; to: string }) {
+  const now = today();
+  const blocking = (await approvedLoans(ctx, toolId)).filter((l) =>
+    dates ? rangesOverlap(dates.from, dates.to, l.startDate, l.endDate) : l.startDate <= now,
+  );
+  const last = blocking.map((l) => l.endDate).sort().pop();
+  return { available: blocking.length === 0, dueBack: last && last >= now ? last : null };
 }
 
 async function activeTools(ctx: QueryCtx, cat?: Doc<"tools">["category"]) {
@@ -45,11 +62,17 @@ export const listPublic = query({
   },
 });
 
-/** Signed-in browse view with availability, optionally filtered by category. */
+/** Signed-in browse view, optionally for one category and for the dates someone needs. */
 export const browse = query({
-  args: { category: v.optional(category) },
+  args: { category: v.optional(category), from: v.optional(v.string()), to: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const me = await requireUser(ctx);
+    let dates: { from: string; to: string } | undefined;
+    if (args.from || args.to) {
+      dates = { from: args.from ?? args.to!, to: args.to ?? args.from! };
+      assertIsoDate(dates.from, "Start date");
+      assertIsoDate(dates.to, "End date");
+    }
     const tools = await activeTools(ctx, args.category);
     return await Promise.all(
       tools.map(async (t) => {
@@ -63,7 +86,7 @@ export const browse = query({
           ownerFirstName: owner?.firstName ?? "Unknown",
           ownerTrusted: owner?.trustedLender ?? false,
           isMine: t.ownerId === me._id,
-          available: !(await isOnLoan(ctx, t._id)),
+          ...(await availability(ctx, t._id, dates)),
         };
       }),
     );

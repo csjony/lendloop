@@ -73,6 +73,25 @@ describe("public page", () => {
   });
 });
 
+describe("searching by date", () => {
+  test("a tool is free around an approved loan, not during it", async () => {
+    const { owner, borrower, stranger, toolId } = await setup();
+    const loanId = await borrower.mutation(api.loans.request, { toolId, startDate: addDays(5), endDate: addDays(8) });
+    const look = async (from?: string, to?: string) => {
+      const [tool] = await stranger.query(api.tools.browse, { ...(from && { from }), ...(to && { to }) });
+      return { available: tool.available, dueBack: tool.dueBack };
+    };
+    // A request nobody has answered doesn't block anyone.
+    expect(await look(addDays(6))).toEqual({ available: true, dueBack: null });
+
+    await owner.mutation(api.loans.approve, { loanId });
+    expect(await look()).toEqual({ available: true, dueBack: null });
+    expect(await look(addDays(8), addDays(10))).toEqual({ available: false, dueBack: addDays(8) });
+    expect(await look(addDays(9), addDays(10))).toEqual({ available: true, dueBack: null });
+    await expect(look("soon")).rejects.toThrow(/Start date/);
+  });
+});
+
 describe("listings", () => {
   test("only the owner can edit or remove a listing", async () => {
     const { owner, stranger, toolId } = await setup();

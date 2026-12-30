@@ -11,11 +11,14 @@
     "typecheck": "tsc --noEmit && tsc -p convex --noEmit",
     "test": "vitest run",
     "build:e2e": "LENDLOOP_E2E=1 next build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:demo": "node demo/app/build.mjs site"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
+    "@fontsource-variable/figtree": "^6.0.0",
     "convex": "^1.52.0",
+    "lucide-react": "^1.97.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -27,6 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "convex-test": "^0.0.76",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

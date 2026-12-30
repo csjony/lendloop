@@ -5,7 +5,8 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/lib/constants";
-import CategoryIcon from "./CategoryIcon";
+import { CategoryArt } from "./CategoryIcon";
+import RemoveButton from "./RemoveButton";
 import { errorMessage } from "./errors";
 
 type Fields = { name: string; category: Category; condition: Condition; description: string };
@@ -31,59 +32,62 @@ export default function MyListings() {
   }
 
   return (
-    <section>
-      <h2>{editing ? `Edit ${editing.name}` : "List a tool"}</h2>
-      <ToolForm
-        key={editing?._id ?? "new"}
-        initial={editing ?? EMPTY}
-        submitLabel={editing ? "Save changes" : "List tool"}
-        onCancel={editing ? () => setEditing(null) : undefined}
-        onSubmit={(fields) =>
-          run(() => (editing ? update({ toolId: editing._id, ...fields }) : create(fields))).then((ok) => {
-            if (ok) setEditing(null);
-            return ok;
-          })
-        }
-      />
-      {error && <p className="error">{error}</p>}
+    <section className="listings">
+      <div className="listings-form">
+        <h2>{editing ? `Edit ${editing.name}` : "List a tool"}</h2>
+        <ToolForm
+          key={editing?._id ?? "new"}
+          initial={editing ?? EMPTY}
+          submitLabel={editing ? "Save changes" : "List tool"}
+          onCancel={editing ? () => setEditing(null) : undefined}
+          onSubmit={(fields) =>
+            run(() => (editing ? update({ toolId: editing._id, ...fields }) : create(fields))).then((ok) => {
+              if (ok) setEditing(null);
+              return ok;
+            })
+          }
+        />
+        {error && <p className="error">{error}</p>}
+      </div>
 
-      <h2>My listings</h2>
-      {tools === undefined ? (
-        <p className="muted">Loading…</p>
-      ) : tools.length === 0 ? (
-        <p className="muted">You haven&apos;t listed anything yet.</p>
-      ) : (
-        <ul className="grid">
-          {tools.map((tool) => (
-            <li key={tool._id} className="card tool-card">
-              <div className="tool-head">
-                <CategoryIcon category={tool.category} />
+      <div>
+        <h2>My listings</h2>
+        {tools === undefined ? (
+          <p className="muted">Loading…</p>
+        ) : tools.length === 0 ? (
+          <p className="empty">You haven&apos;t listed anything yet.</p>
+        ) : (
+          <ul className="grid">
+            {tools.map((tool) => (
+              <li key={tool._id} className="card tool-card">
+                <CategoryArt category={tool.category} />
+                <span className={tool.available ? "pill on-art ok" : "pill on-art busy"}>
+                  {tool.available ? "Available" : "On loan"}
+                </span>
                 <div className="tool-title">
                   <strong>{tool.name}</strong>
                   <span className="muted small">
                     {tool.category} · {tool.condition}
                   </span>
                 </div>
-                <span className={tool.available ? "pill ok" : "pill busy"}>{tool.available ? "Available" : "On loan"}</span>
-              </div>
-              <p className="desc">{tool.description}</p>
-              <div className="actions">
-                <button className="secondary" onClick={() => setEditing(tool)}>
-                  Edit
-                </button>
-                <button
-                  className="danger"
-                  onClick={() => {
-                    if (confirm(`Remove ${tool.name}?`)) void run(() => remove({ toolId: tool._id }));
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+                <p className="desc">{tool.description}</p>
+                <div className="actions card-foot">
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      setEditing(tool);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <RemoveButton what={tool.name} onConfirm={() => run(() => remove({ toolId: tool._id }))} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

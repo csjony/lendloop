@@ -1,4 +1,4 @@
-import { ADA, BACKEND, BEN, expect, inDays, listTool, OLIVIA, signedInPage, test } from "./fixtures";
+import { ADA, BACKEND, BEN, convex, expect, inDays, listTool, OLIVIA, signedInPage, test } from "./fixtures";
 
 test("the public page lists tools by name and category only", async ({ page }) => {
   await listTool(OLIVIA, "Cordless drill", "Power tools", "18V, two batteries. Collect from Elm Street.");
@@ -47,8 +47,8 @@ test("an owner lists, edits and removes a tool", async ({ browser }) => {
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator(".card", { hasText: "Extension ladder" })).toBeVisible();
 
-  page.once("dialog", (dialog) => dialog.accept());
   await page.locator(".card", { hasText: "Extension ladder" }).getByRole("button", { name: "Remove" }).click();
+  await page.getByRole("button", { name: "Yes, remove" }).click();
   await expect(page.getByText("You haven't listed anything yet.")).toBeVisible();
 });
 
@@ -102,6 +102,26 @@ test("borrowing a tool from request to return, across two people", async ({ brow
   await expect(drill).toContainText("Available");
 });
 
+test("searching by date shows what is free on those days", async ({ browser }) => {
+  const tent = await listTool(OLIVIA, "Four-person tent", "Camping");
+  await convex("mutation", "users:store", {}, ADA);
+  const loan = await convex("mutation", "loans:request", { toolId: tent, startDate: inDays(5), endDate: inDays(8) }, ADA);
+  await convex("mutation", "loans:approve", { loanId: loan }, OLIVIA);
+  const ben = await signedInPage(browser, BEN);
+  const card = ben.locator(".card", { hasText: "Four-person tent" });
+
+  // Free today, but not next week.
+  await expect(card).toContainText("Available");
+  await ben.getByLabel("Needed from").fill(inDays(6));
+  await expect(card).toContainText("On loan until");
+  await ben.getByLabel("Needed from").fill(inDays(9));
+  await expect(card).toContainText("Available");
+
+  // The request starts from the dates searched for.
+  await card.getByRole("button", { name: "Request to borrow" }).click();
+  await expect(card.getByLabel("From")).toHaveValue(inDays(9));
+});
+
 test("a request with the end date before the start shows the server's reason", async ({ browser }) => {
   await listTool(OLIVIA, "Hedge trimmer", "Garden");
   const ben = await signedInPage(browser, BEN);
@@ -139,8 +159,8 @@ test("only admins see the admin tab, and an admin can remove a listing", async (
   await ada.getByRole("button", { name: "Admin" }).click();
   await expect(ada.getByRole("heading", { name: "All listings" })).toBeVisible();
 
-  ada.once("dialog", (dialog) => dialog.accept());
   await ada.locator("li", { hasText: "Pressure washer" }).getByRole("button", { name: "Remove" }).click();
+  await ada.getByRole("button", { name: "Yes, remove" }).click();
 
   await olivia.goto("/");
   await expect(olivia.getByText("Spare tool")).toBeVisible();

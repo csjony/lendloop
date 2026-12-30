@@ -9,3 +9,4 @@ n8n-data/
 .next-e2e/
 test-results/
 playwright-report/
+site/
