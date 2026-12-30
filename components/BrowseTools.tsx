@@ -72,7 +72,11 @@ export default function BrowseTools() {
       </div>
 
       {shown === undefined ? (
-        <p className="muted">Loading…</p>
+        <div className="grid" role="status" aria-label="Loading tools">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="card skeleton" />
+          ))}
+        </div>
       ) : shown.length === 0 ? (
         <div className="empty">
           <p>{tools?.length ? "Nothing matches. Try another word, category or day." : "No tools in this category yet."}</p>
