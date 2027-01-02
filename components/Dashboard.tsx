@@ -57,6 +57,8 @@ export default function Dashboard() {
         </span>
       </header>
 
+      <h1 className="sr-only">LendLoop</h1>
+
       <nav className="tabs" aria-label="Sections">
         {tabs.map(([id, label, count]) => (
           <button key={id} className={tab === id ? "tab active" : "tab"} onClick={() => setTab(id)}>

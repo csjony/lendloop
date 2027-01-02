@@ -56,8 +56,9 @@ export const setTrustedLender = mutation({
 export const setRole = internalMutation({
   args: { email: v.string(), role: v.union(v.literal("admin"), v.literal("user")) },
   handler: async (ctx, { email, role }) => {
-    const user = (await ctx.db.query("users").collect()).find((u) => u.email === email);
+    const [user, another] = (await ctx.db.query("users").collect()).filter((u) => u.email === email);
     if (!user) throw new ConvexError("No user with that email has signed in yet.");
+    if (another) throw new ConvexError("Two accounts use that email; remove the wrong one in Clerk first.");
     await ctx.db.patch(user._id, { role });
   },
 });

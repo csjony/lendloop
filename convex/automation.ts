@@ -7,15 +7,6 @@ import { sign } from "./lib/signing";
 const MAX_ATTEMPTS = 5;
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** Who hears about each status, and why. */
-const RECIPIENT: Record<string, "owner" | "borrower"> = {
-  pending: "owner", // a neighbour asked to borrow your tool
-  cancelled: "owner", // they withdrew the request (or the listing was removed)
-  approved: "borrower",
-  declined: "borrower",
-  returned: "borrower", // receipt that the owner got the tool back
-};
-
 /**
  * Builds the webhook payload. Data minimisation: the recipient's first name and email,
  * the tool name and the dates. No addresses, no phone numbers, nothing about the other person
@@ -29,20 +20,21 @@ export const loanEventPayload = internalQuery({
     const loan = await ctx.db.get(event.loanId);
     if (!loan) return null;
     const tool = await ctx.db.get(loan.toolId);
-    const recipientRole = RECIPIENT[loan.status];
+    const status = event.loanStatus ?? loan.status;
+    const recipientRole = event.recipient ?? "borrower";
     const recipient = await ctx.db.get(recipientRole === "owner" ? loan.ownerId : loan.borrowerId);
     const otherParty = await ctx.db.get(recipientRole === "owner" ? loan.borrowerId : loan.ownerId);
     return {
       eventId: event.idempotencyKey,
       type: "loan.status_changed",
       loanId: loan._id,
-      status: loan.status,
+      status,
       toolName: tool?.name ?? "a tool",
       startDate: loan.startDate,
       endDate: loan.endDate,
       recipient: { role: recipientRole, firstName: recipient?.firstName, email: recipient?.email },
       otherPartyFirstName: otherParty?.firstName,
-      occurredAt: new Date(event.updatedAt).toISOString(),
+      occurredAt: new Date(event._creationTime).toISOString(),
     };
   },
 });

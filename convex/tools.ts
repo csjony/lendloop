@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./lib/auth";
-import { assertIsoDate, rangesOverlap, today } from "./lib/dates";
+import { assertIsoDate, heldUntil, rangesOverlap, today } from "./lib/dates";
 import { category, condition } from "./schema";
 import { cancelOpenRequests } from "./lib/loanEvents";
 
@@ -37,7 +37,7 @@ export async function isOnLoan(ctx: QueryCtx, toolId: Id<"tools">): Promise<bool
 async function availability(ctx: QueryCtx, toolId: Id<"tools">, dates?: { from: string; to: string }) {
   const now = today();
   const blocking = (await approvedLoans(ctx, toolId)).filter((l) =>
-    dates ? rangesOverlap(dates.from, dates.to, l.startDate, l.endDate) : l.startDate <= now,
+    dates ? rangesOverlap(dates.from, dates.to, l.startDate, heldUntil(l.endDate)) : l.startDate <= now,
   );
   const last = blocking.map((l) => l.endDate).sort().pop();
   return { available: blocking.length === 0, dueBack: last && last >= now ? last : null };

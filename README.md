@@ -31,7 +31,7 @@ Neighbours list tools they're happy to lend, ask to borrow each other's tools fo
 
 - Access rules enforced on the server in Convex functions, never only hidden in the UI; signed-out visitors see no owner details.
 - Webhooks signed with HMAC in both directions, with a clock-skew limit, and idempotent writes.
-- Automation with n8n: notifications and reminders, with retries and an error workflow.
+- Automation with n8n: notifications and reminders, with retries and an error workflow. CI runs the exported workflows on a real n8n and checks that a failed send is tried again and a repeated event is sent once.
 - Unit tests for every Convex function and Playwright end-to-end tests.
 - A live demo with no server: the app's own Convex functions run in a Web Worker in your browser, with made-up neighbours to switch between.
 
@@ -43,6 +43,7 @@ Neighbours list tools they're happy to lend, ask to borrow each other's tools fo
 | [`convex/lib/signing.ts`](convex/lib/signing.ts) | HMAC signing and verification for webhooks |
 | [`convex/automation.ts`](convex/automation.ts) | Events to n8n with retries and backoff, idempotent write-backs |
 | [`convex/schema.ts`](convex/schema.ts) | The data model and its indexes |
+| [`n8n/check.mjs`](n8n/check.mjs) | The workflows on a real n8n in Docker, with failing mail, repeats and bad signatures |
 | [`convex/lendloop.test.ts`](convex/lendloop.test.ts) | Tests for the server functions |
 
 ## What it does
@@ -85,7 +86,7 @@ Neighbours list tools they're happy to lend, ask to borrow each other's tools fo
 | `convex/schema.ts` | Four tables: `users`, `tools`, `loans`, `automationEvents`. Categories, conditions and loan statuses are validated unions. |
 | `convex/lib/auth.ts` | `requireUser` and `requireAdmin`. Every protected function starts with one of these. |
 | `convex/tools.ts` | Listings. `listPublic` returns only `_id`, `name` and `category`. Edits and removals check ownership on the server. |
-| `convex/loans.ts` | Borrow requests and their lifecycle: `pending → approved/declined/cancelled`, `approved → returned`. Rejects date clashes with approved loans. |
+| `convex/loans.ts` | Borrow requests and their lifecycle: `pending → approved/declined/cancelled`, `approved → returned`. Rejects date clashes with approved loans, including one that is late coming back. |
 | `convex/admin.ts` | Admin-only actions. `setRole` is an *internal* mutation, so no client can make itself an admin. |
 | `convex/lib/loanEvents.ts` | Changes a loan's status and queues exactly one notification per change (idempotency key `notify:<loan>:<status>`). |
 | `convex/automation.ts` | Sends events to n8n with retries and backoff, lists overdue loans, records reminder write-backs idempotently. |
@@ -108,7 +109,7 @@ The tests in `convex/lendloop.test.ts` check each rule against the real function
 
 ### n8n workflows
 
-1. **Loan notifications** (`n8n/workflows/loan-notifications.json`). When a request is created or changes status, Convex POSTs a signed event to an n8n webhook. The workflow checks the signature and the timestamp, ignores event ids it has already handled, builds a short message and "sends" it. Delivery is a logged mock; swap that node for Send Email, Slack or Discord.
+1. **Loan notifications** (`n8n/workflows/loan-notifications.json`). When a request is created or changes status, Convex POSTs a signed event to an n8n webhook. The workflow checks the signature and the timestamp, skips event ids it has already sent, builds a short message and "sends" it. An id is remembered only after the send worked, so a failed one is tried again. Delivery is a logged mock; swap that node for Send Email, Slack or Discord.
 2. **Overdue reminders** (`n8n/workflows/overdue-reminders.json`). Runs daily at 09:00 UTC. It fetches overdue loans from a signed Convex endpoint, sends each borrower a reminder (mock), and writes the result back to Convex.
 3. **Error handler** (`n8n/workflows/error-handler.json`). Both workflows name it as their error workflow, so a failed run is logged instead of failing silently.
 
@@ -119,7 +120,7 @@ The tests in `convex/lendloop.test.ts` check each rule against the real function
 - **Minimal payloads.** A notification carries the recipient's first name and email, the tool name, the dates and the other person's first name. No addresses, phone numbers, or the other person's email. The overdue endpoint returns only what a reminder needs. The public page returns only tool names and categories.
 - **Minimal storage.** From Clerk, the app keeps only a first name and an email.
 - **Idempotent write-backs.** Every automation record has an `idempotencyKey` (`notify:<loan>:<status>` or `remind:<loan>:<date>`) and a lookup index. A retried write-back updates the existing row instead of adding another, and a loan already reminded today drops out of the overdue list.
-- **Retries and visible failures.** A failed notification is retried with exponential backoff (30 s, 1 min, 2 min, 4 min). After five attempts it's marked `failed`, logged, and shown on the loan in the app. The n8n HTTP nodes retry three times, and the error workflow catches anything left.
+- **Retries and visible failures.** A failed notification is retried with exponential backoff (30 s, 1 min, 2 min, 4 min). After five attempts it's marked `failed`, logged, and shown on the loan in the app. Each event keeps the status and the person it was for, so a retry an hour later still tells the right one. The n8n HTTP nodes retry three times, and the error workflow catches anything left.
 - **Validation on the server.** Text lengths, categories, date formats, past dates, loan length (30 days at most) and date clashes are all checked in Convex mutations.
 - **Browser hardening.** `next.config.ts` sets `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`.
 
@@ -184,11 +185,12 @@ Convex runs in the cloud, so it can't reach `localhost`. For local testing, expo
 ```bash
 npm test           # Convex functions with convex-test: access rules, clashes, signatures, idempotency
 npm run test:e2e   # Playwright: the real UI in a browser, end to end
+npm run test:n8n   # the workflows on a real n8n (needs Docker)
 npm run typecheck
 npm run build
 ```
 
-CI runs all four on every push (`.github/workflows/ci.yml`), and keeps the Playwright report when a test fails.
+CI runs all of them on every push (`.github/workflows/ci.yml`), and keeps the Playwright report when a test fails.
 
 #### End-to-end tests (Playwright)
 

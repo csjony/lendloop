@@ -12,7 +12,8 @@
     "test": "vitest run",
     "build:e2e": "LENDLOOP_E2E=1 next build",
     "test:e2e": "playwright test",
-    "build:demo": "node demo/app/build.mjs site"
+    "build:demo": "node demo/app/build.mjs site",
+    "test:n8n": "node n8n/check.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
@@ -37,5 +38,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }

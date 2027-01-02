@@ -49,6 +49,7 @@ export default defineSchema({
     .index("by_tool", ["toolId"])
     .index("by_owner", ["ownerId"])
     .index("by_borrower", ["borrowerId"])
+    .index("by_borrower_status", ["borrowerId", "status"])
     .index("by_status_end", ["status", "endDate"]),
 
   // Everything the n8n workflows did (or failed to do) for a loan.
@@ -57,6 +58,10 @@ export default defineSchema({
     kind: v.union(v.literal("request_notification"), v.literal("overdue_reminder")),
     // Unique per logical event, so retries never create a second row.
     idempotencyKey: v.string(),
+    // What happened and who hears about it, as it was then: a retry an hour later still tells the
+    // right person about this change, not about the one after it.
+    loanStatus: v.optional(loanStatus),
+    recipient: v.optional(v.union(v.literal("owner"), v.literal("borrower"))),
     status: v.union(v.literal("pending"), v.literal("sent"), v.literal("failed")),
     attempts: v.number(),
     lastError: v.optional(v.string()),

@@ -57,7 +57,10 @@ async function n8nLoanEvent(init: RequestInit): Promise<Response> {
     pending: `${e.otherPartyFirstName} would like to borrow your ${e.toolName.toLowerCase()}`,
     approved: `${e.otherPartyFirstName} said yes to lending you the ${e.toolName.toLowerCase()}`,
     declined: `${e.otherPartyFirstName} can't lend the ${e.toolName.toLowerCase()} this time`,
-    cancelled: `The request for your ${e.toolName.toLowerCase()} was withdrawn`,
+    cancelled:
+      e.recipient.role === "owner"
+        ? `The request for your ${e.toolName.toLowerCase()} was withdrawn`
+        : `The ${e.toolName.toLowerCase()} is no longer listed, so your request is off`,
     returned: `${e.otherPartyFirstName} has the ${e.toolName.toLowerCase()} back. Thanks!`,
   };
   log({ kind: "event", title: `To ${e.recipient.firstName}`, detail: what[e.status] ?? e.status, body: e });

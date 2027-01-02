@@ -8,9 +8,19 @@ export function today(now: number = Date.now()): string {
 }
 
 export function assertIsoDate(value: string, label: string): void {
-  if (!ISO_DATE.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+  const at = Date.parse(`${value}T00:00:00Z`);
+  // Parsing accepts 31 February and quietly moves it to March, so check it reads back the same.
+  if (!ISO_DATE.test(value) || Number.isNaN(at) || today(at) !== value) {
     throw new ConvexError(`${label} must be a date like 2026-12-31.`);
   }
+}
+
+/**
+ * The last day a loan keeps its tool. One that is late still has it today, whatever the
+ * agreed date was, so nobody else can be promised it until it is back.
+ */
+export function heldUntil(endDate: string, now: string = today()): string {
+  return endDate < now ? now : endDate;
 }
 
 /** True when two inclusive date ranges share at least one day. */

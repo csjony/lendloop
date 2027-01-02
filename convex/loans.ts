@@ -2,12 +2,14 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./lib/auth";
-import { assertIsoDate, rangesOverlap, today } from "./lib/dates";
+import { assertIsoDate, heldUntil, rangesOverlap, today } from "./lib/dates";
 import { queueLoanNotification, setLoanStatus } from "./lib/loanEvents";
 
 const MAX_LOAN_DAYS = 30;
+/** Requests one person can have waiting, so nobody fills the neighbourhood's inboxes. */
+const MAX_WAITING = 20;
 
-/** Throws if an approved loan on this tool already covers any of these days. */
+/** Throws if an approved loan on this tool covers any of these days, or is late coming back. */
 async function assertNoClash(
   ctx: QueryCtx,
   toolId: Id<"tools">,
@@ -23,8 +25,9 @@ async function assertNoClash(
     (l) =>
       l._id !== ignore &&
       l.status === "approved" &&
-      rangesOverlap(startDate, endDate, l.startDate, l.endDate),
+      rangesOverlap(startDate, endDate, l.startDate, heldUntil(l.endDate)),
   );
+  if (clash && clash.endDate < today()) throw new ConvexError("This tool is late coming back. Ask for a later day.");
   if (clash) throw new ConvexError("Someone already has this tool on some of those days.");
 }
 
@@ -43,6 +46,17 @@ export const request = mutation({
     const days = (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 + 1;
     if (days > MAX_LOAN_DAYS) throw new ConvexError(`Loans can last up to ${MAX_LOAN_DAYS} days.`);
     await assertNoClash(ctx, toolId, startDate, endDate);
+
+    const waiting = await ctx.db
+      .query("loans")
+      .withIndex("by_borrower_status", (q) => q.eq("borrowerId", me._id).eq("status", "pending"))
+      .take(MAX_WAITING);
+    if (waiting.some((l) => l.toolId === toolId && rangesOverlap(startDate, endDate, l.startDate, l.endDate))) {
+      throw new ConvexError("You've already asked for this tool on some of those days.");
+    }
+    if (waiting.length >= MAX_WAITING) {
+      throw new ConvexError(`You have ${MAX_WAITING} requests waiting. Withdraw one first.`);
+    }
 
     const loanId = await ctx.db.insert("loans", {
       toolId,

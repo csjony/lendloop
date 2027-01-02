@@ -158,6 +158,73 @@ describe("borrowing", () => {
     ).rejects.toThrow(/already has this tool/);
   });
 
+  test("a tool that is late coming back can't be promised to someone else until it is", async () => {
+    const { t, owner, borrower, stranger, toolId } = await setup();
+    const me = await owner.query(api.users.me, {});
+    const ben = await borrower.query(api.users.me, {});
+    const late = await t.run((ctx) =>
+      ctx.db.insert("loans", {
+        toolId, ownerId: me!._id, borrowerId: ben!._id, startDate: addDays(-6), endDate: addDays(-2), status: "approved",
+      }),
+    );
+    const ask = { toolId, startDate: addDays(0), endDate: addDays(1) };
+    await expect(stranger.mutation(api.loans.request, ask)).rejects.toThrow(/late coming back/);
+    const [seen] = await stranger.query(api.tools.browse, { from: addDays(0) });
+    expect(seen.available).toBe(false);
+    await owner.mutation(api.loans.markReturned, { loanId: late });
+    await stranger.mutation(api.loans.request, ask);
+  });
+
+  test("one request per person for the same days, and dates that exist", async () => {
+    const { borrower, stranger, toolId } = await setup();
+    const ask = { toolId, startDate: addDays(3), endDate: addDays(5) };
+    const loanId = await borrower.mutation(api.loans.request, ask);
+    await expect(borrower.mutation(api.loans.request, { ...ask, startDate: addDays(5), endDate: addDays(6) })).rejects.toThrow(/already asked/);
+    await stranger.mutation(api.loans.request, ask);
+    await borrower.mutation(api.loans.cancel, { loanId });
+    await borrower.mutation(api.loans.request, ask);
+    await expect(borrower.mutation(api.loans.request, { ...ask, startDate: "2099-02-31", endDate: "2099-03-04" })).rejects.toThrow(/must be a date/);
+  });
+
+  test("removing a listing tells the person who was waiting for it", async () => {
+    const { t, owner, borrower, toolId } = await setup();
+    const loanId = await borrower.mutation(api.loans.request, { toolId, startDate: addDays(1), endDate: addDays(2) });
+    await owner.mutation(api.tools.remove, { toolId });
+    const events = await t.run((ctx) =>
+      ctx.db.query("automationEvents").withIndex("by_loan", (q) => q.eq("loanId", loanId)).collect(),
+    );
+    expect(events.map((e) => [e.loanStatus, e.recipient])).toEqual([["pending", "owner"], ["cancelled", "borrower"]]);
+  });
+
+  test("a late retry still tells the right person about the change it was for", async () => {
+    vi.useFakeTimers();
+    const { t, owner, borrower, toolId } = await setup();
+    const tool = "Late drill";
+    await owner.mutation(api.tools.update, { toolId, name: tool, category: "Power tools", condition: "Good", description: "x" });
+    vi.stubEnv("N8N_REQUEST_WEBHOOK_URL", "https://n8n.test/hook");
+    vi.stubEnv("N8N_WEBHOOK_SECRET", "shared");
+    const got: { tool: string; status: string; to: string }[] = [];
+    let down = true;
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      if (down) return new Response("busy", { status: 503 });
+      const e = JSON.parse(String(init.body));
+      got.push({ tool: e.toolName, status: e.status, to: e.recipient.firstName });
+      return new Response("{}");
+    });
+    const loanId = await borrower.mutation(api.loans.request, { toolId, startDate: addDays(1), endDate: addDays(2) });
+    vi.advanceTimersByTime(1000); // the first try fails while n8n is down
+    await t.finishInProgressScheduledFunctions();
+    await owner.mutation(api.loans.approve, { loanId });
+    down = false;
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    vi.unstubAllGlobals();
+    // Other tests' events can arrive here too; only this tool's count.
+    const mine = got.filter((e) => e.tool === tool);
+    expect(mine).toHaveLength(2);
+    expect(mine).toContainEqual({ tool, status: "pending", to: "Olivia" });
+    expect(mine).toContainEqual({ tool, status: "approved", to: "Ben" });
+  });
+
   test("a status change queues one notification, and a missing webhook shows as failed", async () => {
     vi.useFakeTimers();
     const { t, borrower, toolId } = await setup();
