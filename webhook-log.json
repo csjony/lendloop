@@ -1,0 +1,102 @@
+[
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2027-01-05",
+      "eventId": "notify:000000000000000000000010013loans:pending",
+      "loanId": "000000000000000000000010013loans",
+      "occurredAt": "2027-01-02T12:25:51.859Z",
+      "otherPartyFirstName": "Ada",
+      "recipient": {
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "role": "owner"
+      },
+      "startDate": "2027-01-02",
+      "status": "pending",
+      "toolName": "Extension ladder",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2027-01-05",
+      "eventId": "notify:000000000000000000000010013loans:approved",
+      "loanId": "000000000000000000000010013loans",
+      "occurredAt": "2027-01-02T12:25:51.902Z",
+      "otherPartyFirstName": "Olivia",
+      "recipient": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "role": "borrower"
+      },
+      "startDate": "2027-01-02",
+      "status": "approved",
+      "toolName": "Extension ladder",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2027-01-05",
+      "eventId": "notify:000000000000000000000010018loans:pending",
+      "loanId": "000000000000000000000010018loans",
+      "occurredAt": "2027-01-02T12:25:52.753Z",
+      "otherPartyFirstName": "Ben",
+      "recipient": {
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "role": "owner"
+      },
+      "startDate": "2027-01-03",
+      "status": "pending",
+      "toolName": "Cordless drill",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2027-01-08",
+      "eventId": "notify:000000000000000000000010021loans:pending",
+      "loanId": "000000000000000000000010021loans",
+      "occurredAt": "2027-01-02T12:25:53.453Z",
+      "otherPartyFirstName": "Ada",
+      "recipient": {
+        "email": "ben@example.com",
+        "firstName": "Ben",
+        "role": "owner"
+      },
+      "startDate": "2027-01-06",
+      "status": "pending",
+      "toolName": "Camping stove",
+      "type": "loan.status_changed"
+    }
+  },
+  {
+    "path": "/webhook/lendloop-loan-events",
+    "signatureValid": true,
+    "event": {
+      "endDate": "2027-01-05",
+      "eventId": "notify:000000000000000000000010018loans:approved",
+      "loanId": "000000000000000000000010018loans",
+      "occurredAt": "2027-01-02T12:25:53.618Z",
+      "otherPartyFirstName": "Olivia",
+      "recipient": {
+        "email": "ben@example.com",
+        "firstName": "Ben",
+        "role": "borrower"
+      },
+      "startDate": "2027-01-03",
+      "status": "approved",
+      "toolName": "Cordless drill",
+      "type": "loan.status_changed"
+    }
+  }
+]
